@@ -39,13 +39,11 @@ public interface SurveyResultRepository extends JpaRepository<SurveyResponse, Lo
         h.name AS hotelName,
         s.hotel_id AS hotelId,
         s.score AS score,
-        COUNT(*) AS scoreCant
+        s.weight AS weight
     FROM
         surveys s
     INNER JOIN
         hotels h ON s.hotel_id = h.id
-    GROUP BY
-        s.hotel_id, s.score
     """, nativeQuery = true)
     List<SurveyScoreGroupProjection> findGroupedScoreData();
 }
