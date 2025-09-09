@@ -1,5 +1,6 @@
 package com.myhotel.template.services;
 
+import com.myhotel.template.exceptions.KpiServiceException;
 import com.myhotel.template.models.WeightedKpiResult;
 import com.myhotel.template.projections.SurveyScoreGroupProjection;
 import com.myhotel.template.repositories.SurveyResultRepository;
@@ -10,9 +11,15 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+
 
 @Service
 public class KpiService {
+
+    private static final Logger log = LoggerFactory.getLogger(KpiService.class);
 
     private final SurveyResultRepository repository;
 
@@ -20,12 +27,30 @@ public class KpiService {
         this.repository = repository;
     }
 
+    /**
+     * Obtiene el promedio ponderado de las puntuaciones de todos los hoteles.
+     */
     public List<WeightedKpiResult<String, Double>> getWeightedAverageScore() {
-        List<SurveyScoreGroupProjection> groupedScores = repository.findGroupedScoreData();
+        List<SurveyScoreGroupProjection> groupedScores;
+        try {
+            groupedScores = repository.findGroupedScoreData();
+        } catch (Exception e) {
+            log.error("Failed to fetch survey scores from DB", e);
+            throw new KpiServiceException("Error fetching survey scores", e);
+        }
+
+        if (groupedScores == null || groupedScores.isEmpty()) {
+            log.warn("No survey scores found");
+            return List.of();
+        }
         Map<Long, List<SurveyScoreGroupProjection>> groupedByHotel = groupByHotel(groupedScores);
+
         return groupedByHotel.values().stream()
                 .map(projectionList -> calculateWeightedAverage(
-                        projectionList.stream().map(SurveyScoreGroupProjection::getHotelName).findAny().get(),
+                        projectionList.stream()
+                                .map(SurveyScoreGroupProjection::getHotelName)
+                                .findAny()
+                                .orElseThrow(() -> new IllegalStateException("Hotel name missing in projection")),
                         projectionList))
                 .toList();
     }

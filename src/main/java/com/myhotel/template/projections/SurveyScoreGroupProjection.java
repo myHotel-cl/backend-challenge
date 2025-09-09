@@ -4,7 +4,7 @@ import java.util.Optional;
 
 public interface SurveyScoreGroupProjection {
 
-    Long DEFAULT_VAL = 1L;
+    Long DEFAULT_VAL = 0L;
 
     String getHotelName();
     Long getHotelId();

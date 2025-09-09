@@ -11,7 +11,7 @@ import jakarta.persistence.Table;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "survey")
+@Table(name = "surveys")
 public class SurveyResponse {
 
     @Id
@@ -27,11 +27,10 @@ public class SurveyResponse {
     @Column(name = "survey_score", nullable = false)
     private int score;
 
-    @Column(nullable = false)
-    private double weight;
-
     @Column(name = "submitted_at")
     private LocalDateTime submittedAt;
+
+    public SurveyResponse() {}
 
     @PrePersist
     public void prePersist() {
@@ -66,14 +65,6 @@ public class SurveyResponse {
 
     public void setScore(int score) {
         this.score = score;
-    }
-
-    public double getWeight() {
-        return weight;
-    }
-
-    public void setWeight(double weight) {
-        this.weight = weight;
     }
 
     public LocalDateTime getSubmittedAt() {

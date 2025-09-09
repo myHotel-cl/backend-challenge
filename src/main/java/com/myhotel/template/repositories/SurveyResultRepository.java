@@ -19,7 +19,7 @@ public interface SurveyResultRepository extends JpaRepository<SurveyResponse, Lo
         g.id AS guestId,
         g.name AS guestName,
         g.email AS guestEmail,
-        h.name AS hotelName,
+        h.name AS hotelName
     FROM
         guests g
     INNER JOIN
@@ -39,7 +39,7 @@ public interface SurveyResultRepository extends JpaRepository<SurveyResponse, Lo
         h.name AS hotelName,
         s.hotel_id AS hotelId,
         s.score AS score,
-        COUNT(*) AS scoreCant
+        COUNT(*) AS scoreCount
     FROM
         surveys s
     INNER JOIN
