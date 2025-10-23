@@ -1,12 +1,16 @@
 package com.myhotel.template.repositories;
 
+import com.myhotel.template.dto.HotelDomainCountDto;
+import com.myhotel.template.dto.HotelDomainCountResponse;
 import com.myhotel.template.entities.SurveyResponse;
 import com.myhotel.template.projections.EmailTemplateDataProjection;
 import com.myhotel.template.projections.SurveyScoreGroupProjection;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface SurveyResultRepository extends JpaRepository<SurveyResponse, Long> {
 
@@ -48,4 +52,28 @@ public interface SurveyResultRepository extends JpaRepository<SurveyResponse, Lo
         s.hotel_id, s.score
     """, nativeQuery = true)
     List<SurveyScoreGroupProjection> findGroupedScoreData();
+
+
+
+
+    @Query(value = """
+    SELECT 
+        H.ID AS hotelId,
+        H.NAME AS hotelName,
+        SUBSTRING(G.EMAIL, LOCATE('@', G.EMAIL) + 1) AS domain,
+        COUNT(*) AS count
+    FROM SURVEYS S
+    INNER JOIN GUESTS G ON G.ID = S.GUEST_ID
+    INNER JOIN HOTELS H ON H.ID = S.HOTEL_ID
+    GROUP BY H.ID, H.NAME, SUBSTRING(G.EMAIL, LOCATE('@', G.EMAIL) + 1)
+    ORDER BY H.NAME, count DESC
+    """, nativeQuery = true)
+    List<HotelDomainCountResponse> findHotelDomainCounts();
+
+
+
+
+
+
+
 }
