@@ -13,11 +13,11 @@ public class EmailSenderService {
     private static final Logger log = LoggerFactory.getLogger(EmailSenderService.class);
 
     private final EmailSenderProperties properties;
-    private final EmailTemplateService emailTemplateService;
 
-    public EmailSenderService(EmailSenderProperties properties, EmailTemplateService emailTemplateService) {
+
+    public EmailSenderService(EmailSenderProperties properties) {
         this.properties = properties;
-        this.emailTemplateService = emailTemplateService;
+
     }
 
     public MessageResult sendEmail(String from, String to, String subject, String body) {
@@ -45,7 +45,4 @@ public class EmailSenderService {
                 templateData.getHotelName());
     }
 
-    public EmailTemplateDataProjection getTemplateData(Long surveyResponseId) {
-        return emailTemplateService.getTemplateData(surveyResponseId);
-    }
 }

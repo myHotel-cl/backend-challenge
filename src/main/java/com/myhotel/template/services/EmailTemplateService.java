@@ -1,20 +1,23 @@
 package com.myhotel.template.services;
 
 import com.myhotel.template.projections.EmailTemplateDataProjection;
+import com.myhotel.template.repositories.SurveyResultRepository;
 import org.springframework.stereotype.Service;
 
 @Service
 public class EmailTemplateService {
 
     private final EmailSenderService emailSenderService;
+    private final SurveyResultRepository surveyResultRepository;
 
 
-    public EmailTemplateService(EmailSenderService emailSenderService) {
+    public EmailTemplateService(EmailSenderService emailSenderService, SurveyResultRepository surveyResultRepository) {
         this.emailSenderService = emailSenderService;
+        this.surveyResultRepository =surveyResultRepository;
     }
 
     public EmailTemplateDataProjection getTemplateData(Long surveyResponseId) {
-        return emailSenderService.getTemplateData(surveyResponseId);
+        return surveyResultRepository.findEmailTemplateDataBySurveyResultId(surveyResponseId);
     }
 
     public String getRecipe(Long surveyResponseId) {
